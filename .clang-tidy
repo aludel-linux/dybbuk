@@ -1,0 +1,25 @@
+# Two rules are off because of the encryption. An index into an array may be computed: every one of them is
+# looked at while the program runs (_GLIBCXX_ASSERTIONS). And the instructions of x86 may be used: it is for x86 only.
+Checks: >
+  bugprone-*, cert-*, clang-analyzer-*, concurrency-*, cppcoreguidelines-*, misc-*, modernize-*, performance-*, portability-*, readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers, -readability-magic-numbers,
+  -cppcoreguidelines-pro-type-vararg,
+  -cppcoreguidelines-pro-bounds-array-to-pointer-decay,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -portability-simd-intrinsics,
+  -modernize-use-trailing-return-type,
+  -portability-avoid-pragma-once,
+  -readability-trailing-comma,
+  -concurrency-mt-unsafe,
+  -bugprone-signed-bitwise,
+  -readability-identifier-length,
+  -misc-include-cleaner,
+  -misc-non-private-member-variables-in-classes
+CheckOptions:
+  readability-function-size.LineThreshold: 60
+  readability-function-size.StatementThreshold: 60
+  readability-function-cognitive-complexity.Threshold: 25
+  misc-const-correctness.AnalyzeValues: true
+HeaderFilterRegex: 'src/.*'
