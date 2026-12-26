@@ -161,7 +161,7 @@ Asked for by the user: simple, readable, and of a standard NASA would not be ash
 2. *Done on 2026-12-25:* going back, copies, the shell
 3. *Done on 2026-12-25:* LUKS, with one password; an entry in GRUB; the frame
 4. What is different between two snapshots (packages, kernels), from what `alm` wrote down
-5. On the laptop, by its user, in the order of [LAPTOP.md](LAPTOP.md)
+5. *Begun on 2026-12-26:* on the laptop, by its user, in the order of [LAPTOP.md](LAPTOP.md). The first system started
 6. `alm kernel boot default|next` and HUSK know it
 
 Not planned: Secure Boot (whoever wants it signs the file and the kernels), ZFS, other file systems for the system itself.

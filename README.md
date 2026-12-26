@@ -6,8 +6,9 @@ A boot menu for btrfs, in the way of ZFSBootMenu: one EFI file, a small Linux wi
 snapshots on btrfs file systems and starts one of them with the kernel that lies inside it. No list of entries is kept
 anywhere, so none has to be kept up to date.
 
-State: a prototype. It was started in a virtual machine only. It writes to a disk only after a question: when it goes back to a
-snapshot, makes a new system out of one, or opens a shell. What starts by itself is kept in the memory of the firmware (EFI
+State: a prototype. Nearly all tests ran in virtual machines. On 2026-12-26 it started an Aludel with an NVIDIA card on a real
+laptop, from a btrfs that holds a second system, too; going back, copies and encrypted disks were not tried there yet. It writes
+to a disk only after a question: when it goes back to a snapshot, makes a new system out of one, or opens a shell. What starts by itself is kept in the memory of the firmware (EFI
 variables). The order of work, the decisions and the rules for the code are in [DESIGN.md](DESIGN.md), what is tested and what is
 not in [PLAN-TESTOW.md](PLAN-TESTOW.md).
 

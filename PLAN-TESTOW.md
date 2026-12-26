@@ -60,8 +60,8 @@ Status zmienia tylko wynik uruchomionego testu, nigdy samo napisanie kodu.
 - [x] C2. Domyślny, „tylko raz”, odliczanie. „Raz” znika przed startem, nie po nim
 - [x] C3. Zmienione argumenty działają tylko w tym jednym starcie
 - [x] C4. Start migawki
-- [~] C5. Prawdziwy kernel dystrybucji ma po `kexec` zmienne UEFI. Prawdziwe initramfs-y Archa i dracuta też startują. Brakuje:
-      całego systemu dystrybucji aż po logowanie
+- [x] C5. Prawdziwy kernel dystrybucji ma po `kexec` zmienne UEFI. Prawdziwe initramfs-y Archa i dracuta też startują. Cały system
+      aż po pulpit: Aludel w maszynie i na laptopie, 2026-12-26
 - [ ] C6. 200 startów z rzędu w pętli, na zmianę dwa systemy. Warunek: 200 z 200, bez wyjątku
 - [ ] C7. Kernel, który pada zaraz po starcie, i initramfs ucięty w połowie: po restarcie menu jest i nie próbuje go w kółko
 - [ ] C8. Uszkodzone i zapełnione zmienne UEFI: menu działa, najwyżej niczego nie pamięta
@@ -126,10 +126,12 @@ Do następnego etapu przechodzi się tylko po zaliczeniu poprzedniego.
 - [x] H0. **Tylko odczyt, w działającym systemie.** `sudo dybbuk list`. Zaliczone: widać wszystkie systemy i kernele, żaden zwykły
       system nie ma dopisku „cannot be started”. Wykonane 2026-12-25: 3 systemy, 40 migawek; wyszły zbędne kontenery na liście
       i migawki `@gentoo-snapshots` bez opisu, oba poprawione
-- [ ] H1. **Instalacja obok GRUB-a.** Plik na partycji EFI i jeden wpis w `custom.cfg`. Zaliczone: zwykły wpis GRUB-a startuje jak dotąd
+- [x] H1. **Instalacja obok GRUB-a.** Plik na partycji EFI i jeden wpis w `custom.cfg`. Zaliczone: zwykły wpis GRUB-a startuje jak dotąd.
+      Wykonane 2026-12-26
 - [ ] H2. **Samo menu.** W GRUB-ie wybrać DYBBUKA, przejść po liście, wyłączyć klawiszem `p`. Zaliczone: obraz i klawiatura działają,
       lista jak w H0, potem zwykły start przez GRUB-a i `sudo btrfs device stats /` z samymi zerami
-- [ ] H3. **Start obecnego systemu.** Zaliczone: pulpit, grafika NVIDIA i AMD, Wi-Fi, dźwięk, Bluetooth, touchpad, `efibootmgr` i
+- [~] H3. **Start obecnego systemu.** 2026-12-26 wystartował Aludel: NVIDIA i AMD, Wi-Fi, sieć, karty dźwiękowe. Brakuje: CachyOS,
+      dźwięku, Bluetooth i touchpada sprawdzonych ręką, porównania dziennika. Zaliczone: pulpit, grafika NVIDIA i AMD, Wi-Fi, dźwięk, Bluetooth, touchpad, `efibootmgr` i
       `journalctl -b -p err` bez nowych błędów wobec startu przez GRUB-a
 - [ ] H4. **Pozostałe kernele i drugi system**, każdy po razie, z tą samą listą co H3
 - [ ] H5. **„Raz” i domyślny.** Po trzy razy. Zaliczone: za każdym razem to, co wybrano
