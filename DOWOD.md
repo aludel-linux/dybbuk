@@ -249,7 +249,7 @@ Miejsca, w których kod nie spełniał własnego opisu. Każde najpierw pokazał
 | Krok dowodu | Co było | Skutek |
 |---|---|---|
 | T10e | całe menu było procesem 1 | każdy jego błąd albo brak pamięci zatrzymałby cały komputer |
-| T10b | klamry w klamrach, błąd GCC 16 | podwójne zwolnienie pamięci, gdy jej zabraknie |
+| T10b | klamry w klamrach, błąd GCC od 12 do 16 (PR c++/125771) | podwójne zwolnienie pamięci, gdy jej zabraknie |
 | T10d | przed zmianą na dysku nikt nie sprawdzał pamięci | system zmieniony w połowie |
 | W1 | opis migawki mógł podać to samo miejsce dwa razy | po cofnięciu na miejscu systemu byłaby kopia `/usr`; obecny system zostałby w D |
 | W2 | opis mógł nie mieć części `root` | jak wyżej |

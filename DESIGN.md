@@ -81,7 +81,7 @@ Asked for by the user: simple, readable, and of a standard NASA would not be ash
 7. Every result is looked at. What can fail returns `Result<T>` (`std::expected`) and is `[[nodiscard]]`; no exceptions of our own
 8. No macros besides what the system's headers need
 9. No owning pointers, no pointer arithmetic on foreign data: bytes from a disk are read with `read_little`, which knows the end
-10. No braces in braces for what owns memory (a fault of GCC 16), no copy without a size: `tests/check.sh` looks for both
+10. No braces in braces for what owns memory, unless they name their type (GCC PR c++/125771), no copy without a size: `tests/check.sh` looks for both
 11. No warnings with everything switched on, checked by clang-tidy as well, tests under the sanitizers, and what reads foreign
     data is also fed with damaged data
 

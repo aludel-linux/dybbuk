@@ -34,9 +34,37 @@ pointers() {
 	echo "$found"; [[ $(grep -c . <<< "$found") == 1 && $found == src/main.cpp:*std::span* ]] || return 1
 	# Copies that do not look at the size of the target, and memory that nobody owns.
 	! grep -nE 'ranges::copy\(|copy_n\(|memcpy|memmove|strcpy|sprintf|[^_]alloca|reinterpret_cast|const_cast|= new |delete [a-z]' src/*.cpp src/*.hpp | grep -v 'src/copying.hpp' || return 1
-	# GCC 16 gives memory back twice when it runs out inside of braces in braces.
-	! grep -PzoH '\.\w+ =\s*\{\s*\.\w+ = [^}]*[^}0-9]\}' src/*.cpp || return 1
 	echo "one place, and it is known"
+}
+# GCC 12 to 16 destroy a member twice when a later one throws and it stands in braces in braces that do not name their
+# type (GCC PR c++/125771). Clang names all of those (braces PART-OF-THE-PATH NAME SOURCE...): in the sample there are five, in our sources none.
+braces() {
+	local found where=$1 query=$W/braces-$2.query inner='hasType(hasUnqualifiedDesugaredType(recordType()))'
+	local made='anyOf(hasDescendant(cxxConstructExpr()), hasDescendant(cxxBindTemporaryExpr()))' # not the empty "struct stat"
+	shift 2
+	echo "match initListExpr(isExpansionInFileMatching(\"$where\"), $inner, $made, hasParent(initListExpr($inner)))" > "$query"
+	found=$(printf '%s\n' "$@" | xargs -P 4 -I{} clang-query -f "$query" {} -- -std=c++23 -Isrc 2>&1) || { echo "$found"; return 1; }
+	{ grep -E '^/.*(note|error):' <<< "$found" || true; } | cut -d: -f1,2 | sort -u
+}
+nested_braces() {
+	local sample ours
+	cat > "$W/braces.cpp" <<-'E'
+		struct A { A(); A(const A&); ~A(); };
+		A make();
+		struct Inner { A a; int n = 0; };
+		struct Outer { Inner i; A b; };
+		struct Deep { Outer o; A c; };
+		void named() { Outer o{.i = {.a = make(), .n = 0}, .b = make()}; }
+		void plain(int n) { Outer o{{make(), n}, make()}; }
+		void left_out() { Outer o = {{make()}, make()}; }
+		void deep() { Deep d{{Inner{make(), 0}, make()}, make()}; }
+		void elided() { Outer o = {make(), 0, make()}; }
+		void right() { Outer o{.i = Inner{.a = make(), .n = 0}, .b = make()}; Inner all[2] = {{make()}, {make()}}; }
+	E
+	sample=$(braces braces.cpp sample "$W/braces.cpp") && ours=$(braces '/src/' ours src/*.cpp) || { echo "error: $sample $ours"; return 1; }
+	[[ $(cut -d: -f2 <<< "$sample" | paste -sd,) == 10,6,7,8,9 ]] || { echo "error: the sample gives $sample"; return 1; }
+	[[ -z $ours ]] || { sed 's/$/: error: braces in braces without the name of their type/' <<< "$ours"; return 1; }
+	echo "none in our sources, all five in the sample"
 }
 # Nothing calls itself (clang-tidy looks after that), so all functions together, each once, are more than ever is on
 # the stack. It has 8 MiB, that of a thread 256 KiB.
@@ -53,6 +81,6 @@ threads() {
 part configure configure || exit 1
 part samples tests/luks_samples.sh "$W/luks-samples" || exit 1
 running=()
-for t in "release build release" "sanitizers build sanitizers" "tidy tidy" "layout layout" "grub-entry tests/grub_entry.sh" "pointers pointers" "stack stack" "threads threads"; do part $t & running+=($!); done
+for t in "release build release" "sanitizers build sanitizers" "tidy tidy" "layout layout" "grub-entry tests/grub_entry.sh" "pointers pointers" "braces nested_braces" "stack stack" "threads threads"; do part $t & running+=($!); done
 for p in "${running[@]}"; do wait "$p" || bad=1; done
 exit $bad

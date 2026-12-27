@@ -286,8 +286,8 @@ when an error goes past. **[counted]** Six kinds of work, which are lists, heade
 together. Each one was refused in turn: every time all that was taken came back, and the same work was right afterwards. After 300 rounds
 nothing more is taken than after one. ∎
 
-This found a fault in the compiler: GCC 16 gives a piece back twice when memory runs out inside of braces in braces. The code no longer has that form,
-and `tests/check.sh` looks for it.
+This met a known fault of the compiler, [PR c++/125771](https://gcc.gnu.org/bugzilla/show_bug.cgi?id=125771): GCC 12 to 16 give a piece back twice
+when memory runs out inside of braces in braces that do not name their type. The code no longer has that form, and `tests/check.sh` has Clang look for it.
 
 **(c) It does not take everything.** Before anything else `limit_memory` allows the menu 7/8 of what is free (`RLIMIT_DATA`, which Linux keeps). A
 request beyond that is an error in the program and takes nothing. A password that needs more, and a kernel with an initramfs that would not fit three times,
@@ -326,7 +326,7 @@ Each was first shown by a test and then corrected.
 | Step | What was wrong | What could have come of it |
 | --- | --- | --- |
 | T10e | the whole menu was process 1 | any mistake in it, or a lack of memory, would have stopped the computer |
-| T10b | braces in braces, a fault of GCC 16 | memory given back twice when it runs out |
+| T10b | braces in braces, a fault of GCC 12 to 16 (PR c++/125771) | memory given back twice when it runs out |
 | T10d | a change did not look for memory first | a system half changed |
 | W1, W2 | a snapshot could name one place twice, or no `root` | a copy of `/usr` where the system was; the old one was kept |
 | W3 | `.alm-snapshots` itself could be a part | a failure half way, taken back; now a refusal before the question |
