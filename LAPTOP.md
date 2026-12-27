@@ -10,25 +10,19 @@ Kroki odpowiadają etapom H0-H10 z [PLAN-TESTOW.md](PLAN-TESTOW.md). Do następn
 W działającym systemie, niczego nie instalując:
 
 ```bash
-sudo ~/Projects/dybbuk/dist/dybbuk list
+sudo ./build/dybbuk list
 ```
 
-Powinny być CachyOS i Gentoo, każdy ze swoimi kernelami. Jeśli przy którymś stoi „cannot be started”, zatrzymaj się tutaj.
+Powinny być widoczne wszystkie systemy na btrfs, każdy ze swoimi kernelami. Jeśli przy którymś stoi „cannot be started”, zatrzymaj się tutaj.
 
 Pod nazwą systemu jest wiersz `arguments`: to dostanie jego kernel. Menu bierze je z samego systemu (`/etc/kernel/cmdline`, a gdy go nie
-ma, `/etc/default/grub`), nie z GRUB-a. Argumenty Gentoo są dziś wpisane po stronie CachyOS, w `/etc/grub.d/41_gentoo_nvme`:
-
-```
-nowatchdog zswap.enabled=0 usbcore.autosuspend=-1 nvidia_drm.modeset=1 mitigations=off ucsi_acpi.disable=1
-```
-
-Jeśli w wierszu `arguments` Gentoo ich brakuje, wpisz tę linię **w Gentoo** do `/etc/kernel/cmdline`. Na jeden start można je też dopisać
-w menu klawiszem `e`.
+ma, `/etc/default/grub`), nie z GRUB-a innego systemu. Jeśli któregoś parametru brakuje (bo dotąd był wpisany np. w `/etc/grub.d/...` innego
+systemu), dopisz go **w tym systemie** do `/etc/kernel/cmdline`. Na jeden start można go też dopisać w menu klawiszem `e`.
 
 ## 1. Wpis w GRUB-ie
 
 ```bash
-sudo ~/Projects/dybbuk/image/grub-entry.sh install ~/Projects/dybbuk/dist/BOOT.EFI
+sudo image/grub-entry.sh install BOOT.EFI
 ```
 
 Skrypt najpierw wszystko sprawdza (miejsce, prawa, Secure Boot, czy GRUB czyta `custom.cfg`) i przy pierwszej wątpliwości kończy bez zmian.
@@ -44,33 +38,33 @@ Wybierz „DYBBUK” na liście GRUB-a. Pochodź strzałkami, rozwiń migawki st
 
 ## 3. Start systemu
 
-DYBBUK, Enter na CachyOS. Sprawdź to, co po `kexec` może się różnić: obie karty graficzne, Wi-Fi, dźwięk, Bluetooth, touchpad, oraz:
+DYBBUK, Enter na głównym systemie. Sprawdź to, co po `kexec` może się różnić: karty graficzne, Wi-Fi, dźwięk, Bluetooth, touchpad, oraz:
 
 ```bash
 journalctl -b -p err --no-pager
 ```
 
-Potem pozostałe kernele (`k`) i Gentoo.
+Potem pozostałe kernele (`k`) i pozostałe systemy.
 
 ## 4. Zapis, dopiero gdy kroki 0-3 są pewne
 
-1. `c` na migawce CachyOS: powstaje nowy system obok, na przykład `@-from-2074`, a stary zostaje nietknięty. Uruchom go raz.
-2. Kopia nie ma jeszcze własnych migawek, więc `b` nie miałoby do czego wrócić. Zrób jej jedną ze zwykłego CachyOS, wpisując jej nazwę:
+1. `c` na migawce systemu: powstaje nowy system obok, na przykład `@-from-8`, a stary zostaje nietknięty. Uruchom go raz.
+2. Kopia nie ma jeszcze własnych migawek, więc `b` nie miałoby do czego wrócić. Zrób jej jedną ze zwykłego systemu, wpisując nazwę kopii i swoją partycję btrfs:
 
 ```bash
-sudo sh -c 'mkdir -p /run/btrfs && mount -o subvolid=5 /dev/nvme0n1p2 /run/btrfs && btrfs subvolume snapshot -r /run/btrfs/@-from-2074 /run/btrfs/@-from-2074-proba; umount /run/btrfs'
+sudo sh -c 'mkdir -p /run/btrfs && mount -o subvolid=5 /dev/PARTYCJA_BTRFS /run/btrfs && btrfs subvolume snapshot -r /run/btrfs/@-from-8 /run/btrfs/@-from-8-proba; umount /run/btrfs'
 ```
 
 3. W menu rozwiń tę **kopię**, wybierz jej migawkę i naciśnij `b`. Pytanie podaje w nawiasie, który system się zmieni: ma tam stać
-   `[@-from-2074]`, nie `[@]`. Jeśli stoi `[@]`, odpowiedz czymkolwiek poza `y`.
+   `[@-from-8]`, nie `[@]`. Jeśli stoi `[@]`, odpowiedz czymkolwiek poza `y`.
 
-`custom.cfg` leży w `@`. Po cofnięciu głównego systemu do migawki sprzed instalacji wpis DYBBUKA zniknie z GRUB-a (plik na partycji EFI
+`custom.cfg` leży w głównym subwoluminie. Po cofnięciu głównego systemu do migawki sprzed instalacji wpis DYBBUKA zniknie z GRUB-a (plik na partycji EFI
 zostaje). Wtedy wystarczy powtórzyć krok 1.
 
 ## Usunięcie
 
 ```bash
-sudo ~/Projects/dybbuk/image/grub-entry.sh remove
+sudo image/grub-entry.sh remove
 ```
 
 `custom.cfg` wraca do poprzedniej treści co do bajtu, plik z partycji EFI znika.

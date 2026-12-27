@@ -2,8 +2,10 @@
 
 #include <malloc.h>
 
+#include <bit>
 #include <cstdlib>
 #include <cstring>
+#include <limits>
 #include <new>
 #include <utility>
 
@@ -22,6 +24,27 @@ void* operator new(std::size_t size) {
     return memory;
 }
 
+void* operator new(std::size_t size, std::align_val_t alignment, const std::nothrow_t& /*tag*/) noexcept {
+    const auto align = static_cast<std::size_t>(alignment);
+    if (!std::has_single_bit(align)) {
+        return nullptr;
+    }
+    const std::size_t wanted = size > 0 ? size : 1;
+    if (wanted > std::numeric_limits<std::size_t>::max() - (align - 1)) {
+        return nullptr;
+    }
+    const std::size_t rounded = ((wanted + align - 1) / align) * align;
+    return std::aligned_alloc(align, rounded);
+}
+
+void* operator new(std::size_t size, std::align_val_t alignment) {
+    void* const memory = operator new(size, alignment, std::nothrow);
+    if (memory == nullptr) {
+        throw std::bad_alloc();
+    }
+    return memory;
+}
+
 [[gnu::noinline]] void operator delete(void* memory) noexcept {
     if (memory != nullptr) {
         ::explicit_bzero(memory, ::malloc_usable_size(memory));
@@ -34,6 +57,18 @@ void operator delete(void* memory, std::size_t /*size*/) noexcept {
 }
 
 void operator delete(void* memory, const std::nothrow_t& /*tag*/) noexcept {
+    operator delete(memory);
+}
+
+void operator delete(void* memory, std::align_val_t /*alignment*/) noexcept {
+    operator delete(memory);
+}
+
+void operator delete(void* memory, std::size_t /*size*/, std::align_val_t /*alignment*/) noexcept {
+    operator delete(memory);
+}
+
+void operator delete(void* memory, std::align_val_t /*alignment*/, const std::nothrow_t& /*tag*/) noexcept {
     operator delete(memory);
 }
 // NOLINTEND(cppcoreguidelines-no-malloc,cppcoreguidelines-owning-memory)
